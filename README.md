@@ -25,3 +25,7 @@ Settings > Pages > Deploy from a branch > `claude/project-thread-xjd0aw` y carpe
 | `exam.js` | Inicio, exámenes, tarjetas, chuleta y laboratorios |
 
 Los textos y diagramas están escritos y dibujados de nuevo a partir del material de clase. Las transparencias originales no se incluyen.
+
+## Autoría
+
+Idea, material y dirección: [@ferpotenUCLM](https://github.com/ferpotenUCLM). Desarrollo con [Claude Code](https://claude.com/claude-code).
