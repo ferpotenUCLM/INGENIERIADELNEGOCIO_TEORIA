@@ -1763,8 +1763,630 @@ gen('ejecutable','T5','De conceptual a ejecutable',r=>{const it=r.shuffle(EJEC).
 /** Composición de un examen final de práctica: test, modelado, cálculo y desarrollo */
 function finalExam(seed){const r=RNG(seed);return['teoria-final',r.pick(['caza','caza','modela']),r.pick(['tiempos','esperado','recursos','conformidad','dfg','olap','estrella','etl-tabla','confianza']),'desarrollo-'+r.pick(['T1','T3','T3','T5','T4','T2'])]}
 
+// ───────── ejercicios nuevos, basados en los de clase: diagramas y datos ─────────
+const NEW={
+taller:`c pool 0 2.2 Cliente
+z pool 2.9 3.25 Taller
+l1 carril 2.9 1.1 Recepción
+l2 carril 4 2.15 Mecánico
+s inicio 0 0.5 Avería en el coche
+a tarea 1 0.5 Llevar el coche
+r inter:mensaje 3.2 0.5 Presupuesto recibido
+g xor 4.3 0.5 ¿Le parece bien?
+si tarea:envio 5.4 0 Aceptar presupuesto
+no tarea:envio 6.6 1.15 Rechazar presupuesto
+l inter:mensaje 9.2 0 Coche listo
+w xor 10.3 0.5
+re tarea 11.4 0.5 Recoger el coche
+f fin 12.5 0.5
+s2 inicio:mensaje 1 3 Coche recibido
+d tarea:manual 2.1 4.1 Buscar la avería
+p tarea:envio 3.2 3 Enviar presupuesto
+e eventos 4.3 3
+m1 inter:mensaje 5.4 3 Aceptado
+rp tarea:manual 7.8 4.1 Reparar coche
+av tarea:envio 9.2 3 Avisar al cliente
+f2 fin 10.4 3 Coche reparado
+m2 inter:mensaje 6.6 4.95 Rechazado
+f3 fin 7.8 4.95 Presupuesto rechazado
+s -> a
+a -> r
+r -> g
+g -> si : Sí
+g -> no : No
+si -> l
+l -> w
+no -> w
+w -> re
+re -> f
+s2 -> d
+d -> p
+p -> e
+e -> m1
+e -> m2
+m1 -> rp {m:0.25}
+rp -> av
+av -> f2
+m2 -> f3
+a => s2
+p => r
+si => m1
+no => m2
+av => l`,
+gas:`c caja 0 0.6 Vecino
+p pool 1.3 4.6 Atender aviso de gas
+l1 carril 1.3 1.2 Centralita
+l2 carril 2.5 2.2 Brigada
+l3 carril 4.7 1.2 Oficina
+s inicio:mensaje 0 1.4 Llamada recibida
+a tarea:usuario 1 1.4 Clasificar aviso
+g xor 2.2 1.4 ¿Qué ocurre?
+h tarea:envio 3.4 1.4 Tranquilizar al vecino
+f3 fin 4.5 1.4 Falsa alarma
+n and 3.3 3.1
+co tarea:manual 4.4 2.55 Cortar el suministro
+ev tarea:manual 4.4 3.65 Evacuar el edificio
+j and 5.5 3.1
+r tarea:manual 6.6 3.1 Reparar la fuga
+f fin 7.7 3.1 Fuga reparada
+v tarea:usuario 3.4 4.8 Programar visita
+f2 fin 4.5 4.8 Visita programada
+s -> a
+a -> g
+g -> h : Nada grave
+g -> n : Fuga
+g -> v : Olor leve
+h -> f3
+n -> co
+n -> ev
+co -> j
+ev -> j
+j -> r
+r -> f
+v -> f2
+c => s : llamada
+h => c`,
+roto1:`p1 caja 0 0.6 Pool A
+p2 pool 1.3 3.3 Pool B
+s inicio:mensaje 0 1.9 E1
+t1 tarea:envio 1 1.9 Task 1
+g1 xor 2.1 1.9 G1
+t2 tarea 3.2 1.5 Task 2
+b borde:cancelacion@t2 E2
+t3 tarea 3.2 3.2 Task 3
+g2 and 4.5 1.9 G2
+t4 tarea 5.6 1.9 Task 4
+d dato 5.6 3.4 DO 1
+f fin 6.7 1.9 E3
+t5 tarea 7.8 1.9 Task 5
+f2 fin 8.9 1.9 E4
+p1 => s
+p1 => t1
+s -> t1
+t1 -> g1
+g1 -> t2 : A
+g1 -> t3 : B
+t2 -> g2 {h}
+b -> t3
+t3 -> g2
+g2 -> t4
+t4 -> d
+t4 -> f
+f -> t5 {r}
+t5 -> f2
+t5 -> p1
+g1 => p1`,
+roto2:`p pool 0 5.1 Pool 1
+q caja 5.8 0.6 Pool 2
+s inicio:temporal 0 0.8 E1
+g and 1 0.8 G1
+t2 tarea 2.1 0.2 Task 1
+t1 tarea:recepcion 2.1 1.35 Task 2
+j xor 3.3 0.8 G2
+t3 tarea 4.4 0.8 Task 3
+e inter:error 5.5 0.8 E2
+t4 tarea 6.6 0.8 Task 4
+f fin:temporal 7.7 0.8 E3
+sp evsub 0.9 3.2 3.8x1.6 Event sub-process
+i2 inicio:mensaje 1 3.6 E4
+t5 tarea 2.7 3.6 Task 5
+f5 fin 3.8 3.6 E5
+t6 tarea 5.5 3.4 Task 6
+s -> g
+g -> t2
+g -> t1
+t2 -> j
+t1 -> j
+j -> t3
+t3 -> e
+e -> t4
+t4 -> f
+t3 -> sp
+i2 -> t5
+t5 -> f5
+t6 -> t4
+t1 => q
+q => i2
+t5 ..> q`,
+hotel:`c caja 0 0.6 Cliente
+p pool 1.4 3.2 Hotel
+s inicio:mensaje 0 1.9 Petición recibida
+a tarea 1 1.9 Cobrar la estancia
+b tarea 2.1 1.9 Comprobar disponibilidad
+g xor 3.2 1.9 ¿Hay habitación?
+h tarea 4.4 1.9 Asignar habitación
+e tarea 5.5 1.9 Confirmar reserva
+r sub 4.4 3.1 Buscar otro hotel cercano
+t borde:temporal@r 2 días
+n tarea:envio 5.9 3.1 Enviar disculpa
+f fin 7 1.9
+s -> a
+a -> b
+b -> g
+g -> h : Sí
+g -> r : No
+h -> e
+e -> f
+t -> n
+n -> f
+c => s
+n => c {dx:25}`,
+hotelOk:`c caja 0 0.6 Cliente
+p pool 1.4 4.3 Reservar habitación
+s inicio:mensaje 0 1.9 Petición recibida
+b tarea 1 1.9 Comprobar disponibilidad
+g xor 2.1 1.9 ¿Hay habitación?
+a tarea 3.2 1.9 Cobrar la estancia
+h tarea 4.3 1.9 Asignar habitación
+e tarea:envio 5.4 1.9 Confirmar reserva
+f fin 6.5 1.9 Reserva confirmada
+r sub 3.2 3.1 Buscar otro hotel cercano
+t borde:temporal@r/0.75 2 días
+v tarea:envio 6.1 3.1 Enviar alternativa
+f1 fin 7.2 3.1 Alternativa enviada
+n tarea:envio 4.1 4.5 Enviar disculpa
+f2 fin 5.2 4.5 Petición rechazada
+s -> b
+b -> g
+g -> a : Sí
+g -> r : No
+a -> h
+h -> e
+e -> f
+r -> v
+v -> f1
+t -> n
+n -> f2
+c => s : petición
+e => c : confirmación
+v => c : alternativa
+n => c {dx:-41}`,
+curso:`c caja 0 0.6 Estudiante
+p pool 1.4 3.8 Academia
+s inicio:mensaje 0 2.4 Solicitud recibida
+n and 1 2.4
+v tarea:usuario 2.1 1.8 Verificar requisitos
+k tarea 2.1 3.1 Cobrar matrícula
+j and 3.2 2.4
+q xor 4.2 2.4 ¿Cumple?
+re tarea:envio 5.4 3.9 Enviar rechazo
+f2 fin 6.5 3.9 Rechazado
+al tarea 5.4 2.4 Dar de alta
+q2 xor 6.6 2.4 ¿Hay plaza?
+bi tarea:envio 7.8 2.4 Enviar bienvenida
+f fin 8.9 2.4 Matriculado
+s -> n
+n -> v
+n -> k
+v -> j
+k -> j
+j -> q
+q -> al : Sí
+q -> re : No
+re -> f2
+al -> q2
+q2 -> bi : Sí
+q2 -> al : No {abajo}
+bi -> f
+c => s
+bi => c`,
+cursoOk:`c caja 0 0.6 Estudiante
+p pool 1.4 3.7 Matricular en un curso
+s inicio:mensaje 0 1.9 Solicitud recibida
+v tarea:usuario 1 1.9 Verificar requisitos
+q xor 2.1 1.9 ¿Cumple?
+re tarea:envio 3 3.6 Enviar rechazo
+f2 fin 4.1 3.6 Rechazado
+q2 xor 3.2 1.9 ¿Hay plaza?
+le tarea:envio 4.6 2.75 Apuntar en lista de espera
+f3 fin 5.8 2.75 En lista de espera
+k tarea 4.4 1.9 Cobrar matrícula
+al tarea 5.5 1.9 Dar de alta
+bi tarea:envio 6.6 1.9 Enviar bienvenida
+f fin 7.7 1.9 Matriculado
+s -> v
+v -> q
+q -> q2 : Sí
+q -> re : No
+re -> f2
+q2 -> k : Sí
+q2 -> le : No
+le -> f3
+k -> al
+al -> bi
+bi -> f
+c => s : solicitud
+bi => c : bienvenida
+le => c {dx:41}
+re => c {dx:-41}`,
+devolucion:`p pool 0 5.9 Gestionar devolución
+s inicio:mensaje 0 1.35 Petición recibida
+x exp 1.05 0.1 8.2x2.7 Tramitar devolución
+s1 inicio 1.15 0.75
+c xor 1.95 0.75 ¿Trae factura?
+n tarea 2.75 1.75 Recuperar factura
+j xor 3.55 0.75
+r tarea:usuario 4.4 0.75 Inspeccionar producto
+g xor 5.4 0.75 ¿Menos de 50 €?
+a tarea:script 6.6 0.75 Aceptar automáticamente
+v tarea:usuario 6.6 1.75 Decidir devolución
+j2 xor 7.6 0.75
+fx fin 8.5 0.75
+b7 bordeno:temporal@x/0.3 3 días
+b30 borde:temporal@x/0.6 10 días
+q xor 9.8 1.35 ¿Aceptada?
+i tarea:servicio 11 1.35 Devolver dinero
+f1 fin 12.1 1.35 Dinero devuelto
+no tarea:envio 11 2.4 Enviar rechazo
+f2 fin 12.1 2.4 Devolución rechazada
+av tarea:envio 3.9 3.6 Avisar: sigue en curso
+f3 fin 4.95 3.6 Aviso enviado
+ca tarea:envio 7.4 4.7 Enviar vale de compra
+f4 fin 8.5 4.7 Vale entregado
+s -> x
+s1 -> c
+c -> j : Sí
+c -> n : No
+n -> j
+j -> r
+r -> g
+g -> a : Sí
+g -> v : No
+a -> j2
+v -> j2 {h}
+j2 -> fx
+x -> q
+q -> i : Sí
+q -> no : No
+i -> f1
+no -> f2
+b7 -> av
+av -> f3
+b30 -> ca
+ca -> f4`,
+devolucionRoles:`e caja 0 0.6 Cliente
+p pool 1.4 4.6 Gestionar devolución (tienda en línea)
+l1 carril 1.4 3.1 Almacén
+l2 carril 4.5 1.5 Encargado
+b caja 6.6 0.6 Banco
+s inicio:mensaje 0 1.85 Petición recibida
+c xor 1 1.85 ¿Trae factura?
+cr tarea 2 3.1 Recuperar factura
+cu almacen 3 3.4 Facturas
+j xor 3 1.85
+r tarea:usuario 4 1.85 Inspeccionar producto
+d dato 4 3.2 Producto [inspeccionado]
+g xor 5 1.85 ¿Menos de 50 €?
+a tarea:script 6.2 1.85 Aceptar automáticamente
+v tarea:usuario 5.6 4.75 Decidir devolución
+q xor 6.8 4.75 ¿Aceptada?
+no tarea:envio 9.3 3.2 Enviar rechazo
+f2 fin 10.3 3.2 Devolución rechazada
+j2 xor 7.5 1.85
+i tarea:envio 8.5 1.85 Ordenar reembolso
+f1 fin 10.3 1.85 Dinero devuelto
+s -> c
+c -> j : Sí
+c -> cr : No
+cr -> j
+j -> r
+r -> g
+g -> a : Sí
+g -> v : No
+a -> j2
+v -> q
+q -> j2 : Sí {h}
+q -> no : No
+no -> f2
+j2 -> i
+i -> f1
+e => s : petición
+no => e : rechazo
+i => b : orden de reembolso {dx:-10}
+cu ..> cr
+r ..> d
+d ..> v`,
+seguro:`c caja 0 0.6 Cliente
+p pool 1.4 6.3 Contratar un seguro de hogar
+l1 carril 1.4 2.9 Oficina
+l2 carril 4.3 3.4 Perito
+s inicio:mensaje 0 2 Petición de precio
+o tarea:envio 1 2 Enviar presupuesto
+e eventos 2 2
+m1 inter:mensaje 3 1.55 No interesado
+t1 inter:temporal 3 2.4 1 mes
+m2 inter:mensaje 3 3.3 Acepta y envía fotos
+j0 xor 4 2
+ar tarea 5 2 Archivar presupuesto
+f1 fin 6 2 Presupuesto archivado
+ev tarea:usuario 3 5 Evaluar vivienda
+q xor 4.2 5 ¿Resultado?
+pc tarea:usuario 5.4 5 Preparar póliza básica
+i or 6.5 5 ¿Coberturas?
+g1 tarea 7.6 4.42 Añadir cobertura de robo
+g2 tarea 7.6 5.65 Añadir cobertura de agua
+i2 or 8.8 5
+en tarea:envio 9.8 5 Enviar póliza
+f2 fin 10.8 5 Póliza enviada
+nr tarea:envio 5.4 6.5 Notificar rechazo
+f3 fin 6.5 6.5 Seguro denegado
+pd tarea:envio 5.75 3.3 Pedir más fotos
+e2 eventos 6.8 3.3
+m3 inter:mensaje 7.6 3.3 Fotos recibidas
+t2 inter:temporal 7.6 2.2 10 días
+a2 tarea 8.8 2.2 Archivar caso
+f4 fin 9.9 2.2 Caso archivado
+s -> o
+o -> e
+e -> m1
+e -> t1
+e -> m2
+m1 -> j0
+t1 -> j0
+j0 -> ar
+ar -> f1
+m2 -> ev
+ev -> q
+q -> pc : Asegurable
+q -> nr : No asegurable
+q -> pd : Faltan fotos
+pc -> i
+i -> g1 : Robo
+i -> g2 : Agua
+i *-> i2
+g1 -> i2
+g2 -> i2
+i2 -> en
+en -> f2
+nr -> f3
+pd -> e2
+e2 -> m3
+e2 -> t2
+m3 -> ev {y:4.22}
+t2 -> a2
+a2 -> f4
+c => s : petición
+o => c : presupuesto`,
+proyectos:`p pool 0 4.4 Elegir el proyecto del barrio
+s inicio:temporal 0 1.4 Primer lunes de mes
+a tarea:recepcion 1 1.4 Recibir propuestas
+g xor 2.1 1.4 ¿Hay propuestas?
+f0 fin 2.1 2.7 Nada que votar
+x sub+mi 3.2 1.4 Estudiar viabilidad
+n and 4.3 1.4
+w tarea:servicio 5.4 0.5 Publicar en la web
+m tarea:envio 5.4 2.3 Avisar a los vecinos
+j and 6.5 1.4
+v sub 7.6 1.4 Recoger votos (2 semanas)
+q xor 8.8 1.4 ¿Empate?
+ad tarea:envio 10.1 1.4 Anunciar ganador
+f fin 11.2 1.4 Proyecto elegido
+q2 xor 8.8 3 ¿Primera vez?
+r tarea 7.6 3 Dejar solo las empatadas
+so tarea 10.1 3 Sortear entre las empatadas
+s -> a
+a -> g
+g -> x : Sí
+g -> f0 : No
+x -> n
+n -> w
+n -> m
+w -> j
+m -> j
+j -> v
+v -> q
+q -> ad : No
+q -> q2 : Sí
+q2 -> r : Sí {r}
+q2 -> so : No
+r -> v
+so -> ad
+ad -> f`,
+proyectosVotos:`s inicio 0 0.9
+n and 1 0.9
+c tarea:recepcion+ciclo 3.1 0.3 Recibir votos (14 días)
+t2 inter:temporal 2 1.6 10 días
+e tarea:envio 3.1 1.6 Recordar que falta poco
+j and 4.4 0.9
+k tarea:script 5.5 0.9 Contar votos
+f fin 6.6 0.9
+s -> n
+n -> c
+c -> j
+n -> t2
+t2 -> e
+e -> j
+j -> k
+k -> f`,
+alta:`p pool 0 7.5 Incorporar a una persona
+l1 carril 0 2.1 Recursos Humanos
+l2 carril 2.1 2.1 Jefatura
+l3 carril 4.2 1.2 Sistemas
+l4 carril 5.4 1 Aplicación
+l5 carril 6.4 1.1 Instalaciones
+s inicio 0 0.1 Contrato firmado
+a tarea:usuario 1 0.1 Revisar datos
+g xor 2.2 0.1 ¿Completos?
+pd tarea:envio 1 1.1 Pedir lo que falta
+n and 3.4 0.1
+pl tarea:usuario 4.6 2.15 Preparar plan de acogida
+cu tarea:usuario 4.6 4.3 Crear cuentas
+q xor 5.8 4.3 ¿Permisos especiales?
+ap tarea:usuario 7 3.15 Autorizar permisos
+k xor 8.2 4.3
+ac tarea:servicio 9.3 5.4 Activar accesos
+pu tarea:manual 4.6 6.45 Preparar el puesto
+j and 10.5 0.1
+b tarea:usuario 11.6 0.1 Dar la bienvenida
+f fin 12.7 0.1 Persona incorporada
+s -> a
+a -> g
+g -> pd : No {v}
+pd -> a
+g -> n : Sí
+n -> pl
+n -> cu
+n -> pu
+cu -> q
+q -> ap : Sí
+q -> k : No
+ap -> k
+k -> ac {v}
+pl -> j
+ac -> j
+pu -> j
+j -> b
+b -> f`};
+CASOS.push(
+['Licencia de obra','Una vecina pide permiso para reformar su local. Registro sella la solicitud y la manda en papel a urbanismo. Una arquitecta municipal estudia el proyecto y puede pedir cambios. La junta, que se reúne una vez al mes, decide. El resultado llega por carta certificada.',['Actores: vecina, registro, arquitecta municipal, junta y correos','Cliente del proceso: la vecina. También la ciudadanía, que quiere obras seguras','Valor: poder empezar la obra con seguridad jurídica','Resultados: concedida, denegada, con cambios pendientes, y abandono','Medidas: días hasta la respuesta, número de correcciones, porcentaje resuelto en plazo'],'Actores: vecina, registro, arquitecta y junta. Cliente: la vecina, y de forma indirecta la ciudadanía. Valor: empezar la obra con seguridad. Resultados: concedida, denegada, cambios pendientes o abandono. Medidas: días hasta la respuesta y número de correcciones.'],
+['Cita con un especialista','Un paciente acude a su centro de salud. La médica de familia lo deriva. Citaciones busca hueco en el hospital y le llama. Si no contesta tres veces, se anula. Si acude, el especialista lo atiende y manda un informe a la médica.',['Actores: paciente, médica de familia, citaciones y especialista','Clientes: el paciente y la médica que recibe el informe','Valor: un diagnóstico a tiempo','Resultados: atendido, cita anulada por no contestar, no acude, derivado a otro servicio','Medidas: días de espera, porcentaje de citas perdidas, informes devueltos a tiempo'],'Actores: paciente, médica, citaciones y especialista. Clientes: el paciente y la médica. Valor: diagnóstico a tiempo. Resultados: atendido, anulado, no presentado o derivado. Medidas: días de espera y citas perdidas.'],
+['Pérdida de equipaje','Un viajero denuncia en el mostrador que falta su maleta. La compañía la busca en un sistema internacional. Si aparece, un mensajero la lleva a su casa. Si a los 21 días no aparece, un departamento calcula la indemnización y ordena el pago.',['Actores: viajero, mostrador, departamento de equipajes, mensajero y banco','Cliente: el viajero','Valor: recuperar la maleta o cobrar por ella','Resultados: entregada, entregada con daños, indemnizada','Medidas: días hasta la entrega, porcentaje recuperado, veces que el viajero tiene que llamar'],'Actores: viajero, mostrador, equipajes, mensajero y banco. Cliente: el viajero. Valor: recuperar la maleta o su importe. Resultados: entregada, dañada o indemnizada. Medidas: días hasta la entrega y porcentaje recuperado.'],
+['Compra de un libro para la biblioteca','Una profesora propone un libro. La biblioteca comprueba que no lo tenga. El departamento aprueba el gasto. Compras lo pide a la librería. Al llegar, se cataloga y se avisa a la profesora.',['Actores: profesora, biblioteca, departamento, compras y librería','Clientes: la profesora y quienes leerán el libro','Valor: tener el libro disponible cuando hace falta','Resultados: disponible, ya existía, gasto denegado, agotado','Medidas: días desde la propuesta, propuestas denegadas, veces que se presta después'],'Actores: profesora, biblioteca, departamento, compras y librería. Clientes: la profesora y los lectores. Valor: el libro a tiempo. Resultados: disponible, ya existía, denegado o agotado. Medidas: días hasta tenerlo y uso posterior.']);
+Object.assign(BASES,{
+matricula:`c caja 0 0.7 Estudiante
+p pool 1.3 3.6 Matricular
+s inicio:mensaje 0 2 Solicitud recibida
+a tarea:usuario 1 2 Revisar solicitud
+g xor 2.1 2 ¿Pide beca?
+b tarea:servicio 3.3 2 Calcular importe
+k tarea:servicio 3.3 3.4 Aplicar beca
+j xor 4.5 2
+d tarea:servicio 5.6 2 Registrar matrícula
+e tarea:envio 6.7 2 Enviar resguardo
+f fin 7.8 2 Matrícula hecha
+s -> a
+a -> g
+g -> b : No
+g -> k : Sí
+b -> j
+k -> j
+j -> d
+d -> e
+e -> f
+c => s : solicitud
+e => c : resguardo`,
+farmacia:`c caja 0 0.7 Paciente
+p pool 1.3 3.6 Preparar tratamiento
+s inicio:mensaje 0 1.9 Receta recibida
+a tarea:usuario 1 1.9 Validar receta
+n and 2.1 1.9
+b tarea:manual 3.2 1.9 Preparar medicamento
+k tarea:script 3.2 3.2 Imprimir instrucciones
+j and 4.3 1.9
+d tarea:manual 5.4 1.9 Comprobar etiquetas
+e tarea:envio 6.5 1.9 Entregar tratamiento
+f fin 7.6 1.9 Tratamiento entregado
+s -> a
+a -> n
+n -> b
+n -> k
+b -> j
+k -> j
+j -> d
+d -> e
+e -> f
+c => s : receta
+e => c : tratamiento`});
+MODELA.push(
+['Maleta perdida','Una aerolínea registra la pérdida de una maleta y espera. Si llega el aviso de que ha aparecido, la envía a casa del viajero y termina. Si pasan 21 días, paga la indemnización y termina.',[['Usa un nodo basado en eventos',split('eventos')],['Espera el aviso con un evento de mensaje',M=>M.nodes.some(n=>n.t==='inter'&&n.k==='mensaje'||n.k==='recepcion')],['Espera los 21 días con un evento temporal',has('inter','temporal')],['Hay dos finales distintos',ends(2)],['Al menos tres actividades',acts(3)]],`p pool 0 2.7 Gestionar maleta perdida
+s inicio 0 0.3 Pérdida denunciada
+a tarea:usuario 1 0.3 Registrar pérdida
+e eventos 2.1 0.3
+m inter:mensaje 3.2 0.3 Maleta localizada
+t inter:temporal 3.2 1.6 21 días
+v tarea 4.3 0.3 Enviar maleta a casa
+f fin 5.4 0.3 Maleta entregada
+i tarea 4.3 1.6 Pagar indemnización
+f2 fin 5.4 1.6 Viajero indemnizado
+s -> a
+a -> e
+e -> m
+e -> t
+m -> v
+v -> f
+t -> i
+i -> f2`],
+['Fiesta con extras','Una empresa de eventos prepara el salón. Después, según el contrato, puede encargar la comida, contratar música, las dos cosas o ninguna. Cuando está listo lo contratado, confirma la fiesta y termina.',[['Un nodo inclusivo abre los extras',split('or')],['Un nodo inclusivo los junta',join('or')],['Hay un camino para «ninguno» (tercera salida)',M=>M.nodes.some(n=>n.t==='or'&&mOut(M,n)>2)],['Al menos cuatro actividades',acts(4)],['Termina en un evento de fin',ends(1)]],`p pool 0 3.4 Preparar fiesta
+s inicio 0 1.2 Contrato firmado
+a tarea:manual 1 1.2 Preparar salón
+g or 2.2 1.2 ¿Extras?
+c tarea 3.5 0.2 Encargar comida
+m tarea 3.5 2.2 Contratar música
+j or 4.8 1.2
+k tarea 5.9 1.2 Confirmar fiesta
+f fin 7 1.2 Fiesta lista
+s -> a
+a -> g
+g -> c : Comida
+g -> m : Música
+g *-> j
+c -> j
+m -> j
+j -> k
+k -> f`],
+['Corregir exámenes','Un profesor corrige los exámenes. Si a los 10 días no ha terminado, la secretaría le manda un recordatorio, pero él sigue corrigiendo. Cuando acaba, publica las notas y termina.',[['El recordatorio sale de un evento de borde temporal',has(['borde','bordeno'],'temporal')],['Ese borde no interrumpe',has('bordeno','temporal')],['Al menos tres actividades',acts(3)],['El camino del recordatorio tiene su propio fin',ends(2)]],`p pool 0 2.7 Corregir exámenes
+s inicio 0 0.3 Exámenes entregados
+a tarea:usuario 1.2 0.3 Corregir exámenes
+b bordeno:temporal@a 10 días
+c tarea:usuario 2.8 0.3 Publicar notas
+f fin 3.9 0.3 Notas publicadas
+r tarea:envio 2.8 1.6 Enviar recordatorio
+f2 fin 3.9 1.6 Recordatorio enviado
+s -> a
+a -> c
+c -> f
+b -> r
+r -> f2`],
+['Compra con dos permisos','Un empleado pide un equipo. Su responsable y el departamento financiero estudian la petición a la vez. Cuando han contestado los dos, si ambos están de acuerdo, se compra. Si no, se rechaza.',[['Un nodo paralelo abre las dos revisiones',split('and')],['Un nodo paralelo espera a las dos',join('and')],['Después decide un nodo exclusivo',split('xor')],['Hay dos finales distintos',ends(2)],['Al menos dos compartimentos',M=>M.lanes.length>=2]],`p pool 0 4 Comprar un equipo
+l1 carril 0 2.7 Responsable
+l2 carril 2.7 1.3 Finanzas
+s inicio 0 0.3 Petición recibida
+n and 1.1 0.3
+a tarea:usuario 2.3 0.3 Valorar necesidad
+b tarea:usuario 2.3 2.8 Valorar presupuesto
+j and 3.5 0.3
+g xor 4.6 0.3 ¿Ambos de acuerdo?
+c tarea 5.8 0.3 Comprar equipo
+f fin 6.9 0.3 Equipo comprado
+r tarea:envio 5.8 1.6 Rechazar petición
+f2 fin 6.9 1.6 Petición rechazada
+s -> n
+n -> a
+n -> b
+a -> j
+b -> j
+j -> g
+g -> c : Sí
+g -> r : No
+c -> f
+r -> f2`]);
+OPENQ.T3.push(
+['Automatizar o rediseñar','Un ayuntamiento escanea los impresos que antes viajaban en papel, pero mantiene los mismos pasos, firmas y reuniones. ¿Ha rediseñado el proceso? Razónalo con el caso de las compras de Ford.',['Dice que no: solo ha digitalizado el proceso viejo','Las esperas y pasos sin valor siguen ahí','En Ford se eliminó la factura y la conciliación','Un dato compartido y registrado una sola vez','Propone un cambio real: quitar, juntar, adelantar o hacer en paralelo'],'No. Ha cambiado el **soporte**, no el **proceso**. Siguen las mismas firmas y esperas. En Ford no se escaneó la factura: se **eliminó**, porque una base de datos compartida permitía comprobar la recepción contra la orden. Un rediseño aquí sería, por ejemplo, quitar firmas repetidas, revisar en paralelo o resolver de forma automática los casos sencillos.']);
+OPENQ.T4.push(
+['Tres formas de poner un plazo','Explica las diferencias entre un evento temporal tras un nodo de eventos, uno de borde que interrumpe y uno de borde que no interrumpe. Pon un ejemplo de cada uno.',['Nodo de eventos: el plazo compite con otros sucesos mientras se espera','Borde que interrumpe: cancela la actividad en marcha','Borde que no interrumpe: la actividad sigue y nace otro token','Tres ejemplos correctos','Dibujo: línea continua o discontinua en el borde'],'**Nodo de eventos**: el proceso está parado esperando y sigue por lo primero que ocurra («responde el cliente o pasan dos semanas»). **Borde que interrumpe** (continuo): hay trabajo en marcha y al vencer se cancela («a los 30 días se anula el trámite»). **Borde que no interrumpe** (discontinuo): el trabajo sigue y además se hace otra cosa («a los 7 días se avisa»).']);
+
 // ───────── piezas de lección, preguntas y navegación ─────────
-const TOPICS=[['T0','Empezar de cero','Qué es una empresa vista por un ingeniero'],['T1','Tema 1 · Introducción','Empresa, ingeniería de modelos y arquitectura empresarial'],['T2','Tema 2 · Inteligencia de negocio','Cubos, estrella, ETL, OLAP y minería de datos'],['T3','Tema 3 · BPM','Procesos de negocio, su gestión y su tecnología'],['T4','Tema 4 · BPMN','El lenguaje para dibujar procesos y el método para usarlo'],['T5','Tema 5 · Automatización','BPMS, simulación, Bizagi y minería de procesos'],['TE','Ejercicios de clase','Las dos hojas de ejercicios, resueltas']];
+const TOPICS=[['T0','Empezar de cero','Qué es una empresa vista por un ingeniero'],['T1','Tema 1 · Introducción','Empresa, ingeniería de modelos y arquitectura empresarial'],['T2','Tema 2 · Inteligencia de negocio','Cubos, estrella, ETL, OLAP y minería de datos'],['T3','Tema 3 · BPM','Procesos de negocio, su gestión y su tecnología'],['T4','Tema 4 · BPMN','El lenguaje para dibujar procesos y el método para usarlo'],['T5','Tema 5 · Automatización','BPMS, simulación, Bizagi y minería de procesos'],['TE','Ejercicios de clase','Las dos hojas de ejercicios, resueltas'],['TN','Ejercicios nuevos','Variantes de los ejercicios de clase, para practicar sin haberlos visto']];
 const LESSONS=[];const lesson=(id,topic,title,goal,build,gens=[])=>LESSONS.push({id,topic,title,goal,build,gens});
 /** Bloques: párrafos, listas «- » y mates en bloque */
 function mdBlock(s){const o=[];let ul=null;for(const l of String(s).split('\n')){if(/^- /.test(l)){if(!ul)o.push(ul=h('ul'));ul.append(T('li',l.slice(2)))}else{ul=null;if(l.trim())o.push(T('p',l))}}return o}
@@ -2518,13 +3140,91 @@ lesson('ej4-permisos','TE','Tema 4, ejercicio 9: permisos de usuarios','Cinco ro
  .practice('modela','caza');
 });
 
+// ───────── Ejercicios nuevos: mismas habilidades que las hojas de clase, con otros casos ─────────
+const ROTO1=[[['f1','t1'],'Task 1 es de envío (sobre negro) y recibe un mensaje de Pool A.','Cámbiala a tarea de recepción, o quita el mensaje: E1 ya lo recibe.'],[['b'],'E2 es de cancelación en el borde de una tarea normal.','La cancelación solo existe en transacciones. Usa un evento de error.'],[['g2'],'G1 elige un solo camino y G2 espera a los dos.','Bloqueo. Une con un exclusivo.'],[['f10','d'],'Un flujo de secuencia llega al dato DO 1.','Los datos se unen con una asociación.'],[['f12','f'],'Un flujo de secuencia sale del fin E3.','De un fin no sale nada. Quita E3 o cámbialo por un evento intermedio.'],[['f14'],'Un flujo de secuencia va de Task 5 a Pool A.','Entre contenedores, flujo de mensaje.'],[['f15','g1'],'El nodo G1 envía un mensaje.','Los nodos no envían. Pon una tarea de envío.']].map(([ids,m,fix])=>({ids,m,fix}));
+const ROTO2=[[['j'],'G1 abre dos caminos en paralelo y G2 los junta con un exclusivo.','Task 3 se haría dos veces. Une con un paralelo.'],[['f13','t1'],'Task 2 es de recepción (sobre blanco) y envía un mensaje.','Cámbiala a tarea de envío.'],[['e'],'E2 es un evento de error en mitad del flujo.','Un error solo se captura en un borde o en el inicio de un subproceso de evento.'],[['f'],'E3 es un fin temporal.','No existe. El tiempo se espera, no se lanza: usa un fin normal.'],[['f9','sp'],'Un flujo de secuencia entra en el subproceso de evento.','No tiene entradas. Lo activa su propio inicio, E4.'],[['f15'],'Una asociación une Task 5 con Pool 2.','La comunicación con un participante es un flujo de mensaje.'],[['t6','f12'],'A Task 6 no le llega ningún flujo.','Nunca se ejecutaría. Únela al resto o quítala.']].map(([ids,m,fix])=>({ids,m,fix}));
+const SOLTALLER='«Se te estropea el coche y lo llevas al taller. Un mecánico **busca la avería** y la recepción te manda un **presupuesto**. Tú decides. **Si te parece bien**, lo aceptas, el mecánico repara el coche y te avisan cuando está listo. **Si no**, lo rechazas y el taller no hace nada más. En los dos casos vas a **recoger el coche**.»';
+const RUBTALLER=['Hay dos partes: cliente y taller','Diagnóstico y presupuesto','El cliente decide, y el taller espera su respuesta','Si acepta: reparación y aviso','En los dos casos recoge el coche','Sin palabras técnicas'];
+const SOLHOTEL='**Sintáctico**\n- «Buscar otro hotel» solo sale por el reloj de 2 días. Si encuentra uno antes, el proceso se para.\n**Semánticos**\n- Se **cobra antes** de saber si hay habitación, y al que se rechaza no se le devuelve el dinero.\n- «Confirmar reserva» no manda ningún mensaje: el cliente nunca se entera.\n- Si se encuentra otro hotel, no se le ofrece al cliente.\n**De estilo**\n- El contenedor debería llamarse como el proceso, los mensajes no dicen qué llevan, y un solo fin sin nombre mezcla «reservado» y «rechazado».';
+const RUBHOTEL=['«Buscar otro hotel» sin salida normal','Se cobra antes de comprobar','No se devuelve el dinero al rechazar','La confirmación no llega al cliente','Finales sin distinguir o contenedor mal nombrado'];
+const REDIS=[
+['Garantía de una lavadora','**Versión 1.** El cliente lleva la factura en papel a la tienda. La tienda manda una copia por correo al fabricante. El fabricante la compara con su libro de ventas y autoriza por carta. La tienda llama al técnico, que repara y manda un parte. El fabricante compara parte, autorización y factura, y paga al técnico.\n**Versión 2.** La venta queda registrada en una base de datos que comparten tienda, fabricante y técnico. El técnico lee el número de serie, el sistema dice al momento si hay garantía, repara y marca la reparación. El pago sale solo.',
+ [['Copia de la factura por correo',3,[['Dejar',3,0,'Tres días de viaje para un dato que ya existía el día de la venta.'],['Enviarla por email',.2,1,'Mejor, pero alguien sigue copiando y leyendo papeles.'],['Quitar: consultar la venta por número de serie',0,2,'Es el rediseño. El dato se registró una vez y ya sirve.']]],['Autorización del fabricante',4,[['Dejar',4,0,'Es un control repetitivo: comparar dos fechas.'],['Automatizar: el sistema comprueba la fecha',0,2,'Una regla clara no necesita a una persona.'],['Quitar el control',0,-1,'Sin control se repararían gratis aparatos fuera de garantía.']]],['Reparación',1,[['Dejar',1,2,'Es el paso que da valor al cliente. Se queda.'],['Quitar',0,-1,'Sin reparación no hay proceso.']]],['Comparar parte, autorización y factura',5,[['Dejar',5,0,'Es la misma conciliación de tres papeles que hacía Ford.'],['Contratar a más gente',3,1,'Va más rápido, pero cuesta más y sigue sin aportar valor.'],['Quitar: pagar al marcar la reparación',0,2,'La reparación registrada es la prueba. No hay papeles que casar.']]]],
+ ['La versión 2 aprovecha mejor los sistemas','Un dato compartido que se registra una sola vez','Desaparecen la factura en papel y la carta de autorización','Ya no se casan tres documentos','El cliente espera mucho menos','Es un rediseño, no la digitalización del proceso viejo'],
+ 'La **versión 2**. En la 1 la tecnología no existe o solo mueve papeles. En la 2, una **base de datos compartida** elimina la copia de la factura, la autorización por carta y la conciliación final. El control sigue, pero lo hace una regla automática. El cliente pasa de esperar casi dos semanas a tener la lavadora reparada en la primera visita, y el fabricante necesita menos personal.'],
+['Préstamo entre bibliotecas','**Versión 1.** Pides un libro que tu biblioteca no tiene. Rellenas un impreso. La bibliotecaria llama a otras bibliotecas una por una. Cuando lo encuentra, manda una solicitud firmada. La otra biblioteca lo busca, lo envía y manda aparte un albarán. La tuya compara albarán y solicitud, y te avisa por carta.\n**Versión 2.** Todas comparten un catálogo. Buscas el libro, ves quién lo tiene y lo pides. La petición llega directa a esa biblioteca. Al leer el código de barras a la llegada, el sistema cierra la petición y te manda un aviso.',
+ [['Llamar a las bibliotecas una por una',3,[['Dejar',3,0,'Buscar a mano lo que un catálogo sabe al instante.'],['Escribir un email a todas',1,1,'Van en paralelo, pero todas trabajan para buscar un libro.'],['Quitar: catálogo compartido',0,2,'La información ya está. Solo había que compartirla.']]],['Solicitud firmada en papel',2,[['Dejar',2,0,'La firma no añade nada: ya te has identificado.'],['Quitar: la petición en línea basta',0,2,'Correcto. Un paso menos y sin transcribir datos.']]],['Enviar el libro',2,[['Dejar',2,2,'Un objeto físico tiene que viajar.'],['Quitar',0,-1,'Entonces no te llega el libro.']]],['Comparar albarán y solicitud',1,[['Dejar',1,0,'Otra conciliación de papeles.'],['Leer el código de barras al llegar',0,2,'Comprueba y registra en el mismo gesto.']]],['Avisar por carta',2,[['Dejar',2,0,'El libro espera en un estante mientras viaja la carta.'],['Aviso automático al registrar la llegada',0,2,'El suceso dispara el aviso.'],['No avisar',0,-1,'El lector no sabría que ha llegado.']]]],
+ ['La versión 2','Catálogo compartido entre bibliotecas','Se eliminan impresos, llamadas y albarán','El propio lector hace la petición','El aviso se dispara con la llegada','Lo que da valor (el libro) se mantiene'],
+ 'La **versión 2**: el catálogo compartido elimina las llamadas, el impreso y el albarán. El lector hace parte del trabajo y además gana rapidez. La llegada del libro **dispara** el cierre y el aviso. Lo único que sigue tardando es lo que no se puede evitar: el viaje del libro.'],
+['Parte de un accidente de coche','**Versión 1.** El conductor manda el parte por correo. Una administrativa lo pasa al ordenador. Un perito pide cita, ve el coche y escribe un informe. Un gestor revisa todos los casos, sean de 100 € o de 10.000 €. Contabilidad manda un cheque.\n**Versión 2.** El conductor rellena el parte en el móvil con fotos. Si el daño es pequeño y las fotos son claras, una regla lo aprueba y se paga por transferencia. Solo los casos grandes o dudosos van a perito y gestor.',
+ [['Parte por correo',3,[['Dejar',3,0,'Espera pura.'],['Parte en el móvil, con fotos',0,2,'Y además llega ya en digital.']]],['Pasar el parte al ordenador',1,[['Dejar',1,0,'Copiar datos crea errores.'],['Quitar: lo teclea el propio conductor',0,2,'El dato se escribe una vez, donde nace.']]],['Visita del perito',6,[['Dejar en todos los casos',6,0,'Un arañazo no necesita una visita.'],['Solo en casos grandes o dudosos',1.5,2,'Media aproximada: la mayoría no la necesita. Se llama separar por tipo de caso.'],['Quitar siempre',0,-1,'Los daños graves y el fraude quedarían sin control.']]],['Revisión del gestor',3,[['Dejar en todos',3,0,'El gestor es el cuello de botella.'],['Regla automática para los pequeños',.8,2,'Las personas se dedican a lo difícil.'],['Quitar siempre',0,-1,'Alguien debe decidir los casos dudosos.']]],['Cheque',4,[['Dejar',4,0,'Otra vez el correo.'],['Transferencia',1,2,'Mismo resultado, sin papel.']]]],
+ ['La versión 2','El dato se captura una vez y en origen','Casos sencillos y complejos siguen caminos distintos','Decisión automática con reglas','El perito y el gestor se reservan para lo difícil','Menos tiempo y menos coste, con el control donde importa'],
+ 'La **versión 2**. El conductor captura el dato en origen, así que sobra la transcripción. La idea nueva respecto a Ford es **separar los casos**: los sencillos los resuelve una regla y los difíciles, una persona. El control no desaparece: se concentra donde hay riesgo.']];
+function redesign(steps){const pick=steps.map(()=>0),msg=say('Elige qué harías con cada paso.'),bar=h('div.bar',{style:{height:'14px'}},h('i')),tot=h('p',{style:{font:'700 1.35rem var(--disp)',margin:'.6rem 0 .3rem'}});const full=steps.reduce((a,s)=>a+s[1],0);const paint=()=>{const d=steps.reduce((a,s,i)=>a+s[2][pick[i]][1],0);tot.textContent=`${fmt(d,1)} días de los ${fmt(full,1)} iniciales`;bar.firstChild.style.width=100*d/full+'%'};
+ const rows=steps.map((s,i)=>h('div',{style:{margin:'.6rem 0'}},select(s[0],s[2].map((o,k)=>[k,o[0]]),v=>{pick[i]=+v;const o=s[2][+v];paint();const bad=steps.some((s,i)=>s[2][pick[i]][2]<0),all=steps.every((s,i)=>s[2][pick[i]][2]===2);msg.set(`**${s[0]}.** ${o[3]}`+(all?' **Rediseño completo.**':bad&&o[2]>=0?' Ojo: has quitado algo necesario en otro paso.':''),o[2]<0?'bad':o[2]===2?'ok':'');if(all)party()})));paint();return h('div',rows,tot,bar,msg)}
+lesson('n3-analisis','TN','Analizar procesos: cuatro casos','Como los ejercicios 1 a 4 del tema 3, con otros protagonistas.',b=>{
+ b.note('Para qué sirven estas páginas','Los ejercicios de clase ya los has visto resueltos. Estos piden **lo mismo con otra historia**, que es lo que suele pasar en un examen. Resuélvelos antes de mirar.')
+ .p('El método es siempre el mismo: ¿quién participa?, ¿quién recibe el resultado?, ¿qué gana?, ¿cómo puede acabar?, ¿cómo lo mido?, ¿qué falla y qué cambio?');
+ const extra={'Licencia de obra':[['Problema: la junta se reúne una vez al mes','Problema: el papel viaja entre oficinas','Cambio: presentar el proyecto en línea','Cambio: que las obras pequeñas no pasen por la junta'],'**Problemas**: la espera a la junta y el correo. **Cambios**: solicitud en línea, y una vía rápida para obras pequeñas con una declaración responsable.'],'Cita con un especialista':[['Problema: el paciente no sabe cuándo le llamarán','Problema: pierde la cita si no contesta','Cambio: elegir la cita en línea','Cambio: recordatorio y lista para cubrir huecos'],'**Problemas**: depende de una llamada y no sabe cuánto va a esperar. **Cambios**: que elija hora en línea al salir de la consulta, con recordatorio automático, y que los huecos anulados se ofrezcan a otro.'],'Pérdida de equipaje':[['Problema: falta de información durante la búsqueda','Problema: 21 días sin sus cosas','Cambio: seguimiento en línea con avisos','Cambio: un anticipo para compras urgentes'],'**Problemas**: nadie informa y el viajero no tiene ropa. **Cambios**: seguimiento con avisos en cada cambio de estado, y un anticipo inmediato.'],'Compra de un libro para la biblioteca':[['Problema: la aprobación del gasto retrasa compras pequeñas','Problema: no se sabe en qué estado está','Cambio: aprobación automática por debajo de un importe','Cambio: comprobar el catálogo al rellenar la propuesta'],'**Problemas**: cuatro departamentos para un libro de 30 €. **Cambios**: aprobación automática por debajo de un importe, y que el formulario avise si el libro ya existe.']};
+ for(const n in extra){const c=CASOS.find(c=>c[0]===n);b.sim(n,'',openQ('Analiza el proceso',c[1],[['Actores, clientes, valor, resultados y medidas',c[2]],['Dos problemas para el cliente y dos cambios que los eviten',extra[n][0]]],c[3]+'\n'+extra[n][1]))}
+ b.practice('analiza','mejora');
+});
+lesson('n3-rediseno','TN','Rediseñar procesos: tres casos','Como el de Ford: dos versiones, y tú decides qué sobra.',b=>{
+ b.p('En cada caso, **primero rediseña tú**: elige qué hacer con cada paso y mira los días. Los tiempos son inventados. Después contesta como en el ejercicio 5.')
+ .note('Tres preguntas para cada paso','¿Da valor al cliente? **Mantenlo.** ¿Es un control necesario? **Automatízalo.** ¿Solo mueve o compara papeles? **Quítalo.**');
+ REDIS.forEach(([n,t,st,ru,sol])=>{const[v1,v2]=t.split('\n');b.h(n).p(v1).sim('Rediseña la versión 1','Quitar demasiado también es un error',redesign(st)).p(v2).sim('Compara las dos versiones','',openQ(n,'',[['¿Qué versión aprovecha mejor los sistemas de información, por qué, y qué mejora?',ru]],sol))});
+ b.practice('mejora','desarrollo-T3');
+});
+lesson('n4-leer','TN','Explicar diagramas: taller y aviso de gas','Como los ejercicios 1 y 2 del tema 4.',b=>{
+ b.h('El taller de coches').sim('Muévelo','Acepta el presupuesto una vez y recházalo otra',bpPlay(NEW.taller)).sim('Tu explicación','',openQ('Explícaselo a un cliente','Sin palabras técnicas.',[['Cuenta el proceso',RUBTALLER]],SOLTALLER))
+ .err('Detalle que se escapa','En el taller, tras mandar el presupuesto, hay un nodo **basado en eventos**. El taller no decide: **espera** a ver qué contesta el cliente. En el lado del cliente sí hay una decisión normal.')
+ .h('El aviso de gas').sim('Muévelo','Prueba las tres salidas',bpPlay(NEW.gas)).sim('Tu explicación','',openQ('Explícaselo a un vecino','',[['Cuenta el proceso',['La centralita clasifica la llamada','Fuga: cortar el gas y evacuar a la vez','La reparación empieza cuando las dos cosas están hechas','Olor leve: la oficina programa una visita','Nada grave: se tranquiliza al vecino']]],'«Llamas y una persona clasifica el aviso. **Si es una fuga**, la brigada corta el gas y **a la vez** evacua el edificio. **Solo cuando las dos cosas están hechas** repara la fuga. **Si es un olor leve**, la oficina programa una visita. **Si no es nada grave**, te tranquilizan y ya está.»'))
+ .practice('trazas','nodos-efecto');
+});
+lesson('n4-rotos','TN','Dos diagramas rotos','Como el ejercicio 3 del tema 4.',b=>{
+ b.sim('Diagrama roto 1',`Tiene ${ROTO1.length} errores`,bpHunt(NEW.roto1,ROTO1)).add(more('Comprueba que sabes escribirlo',T('p','Elige tres errores y escribe cada uno en una línea: **qué hay**, **qué regla incumple** y **cómo se arregla**. Compáralo con la lista del juego.')))
+ .sim('Diagrama roto 2',`Tiene ${ROTO2.length} errores`,bpHunt(NEW.roto2,ROTO2))
+ .note('Orden para no dejarte ninguno','1. Flechas que tocan contenedores. 2. Sobres blancos y negros. 3. Nodos que abren frente a nodos que juntan. 4. Eventos que no existen. 5. Elementos sin entrada o sin salida.')
+ .practice('caza','eventos-tabla');
+});
+lesson('n4-semantica','TN','Errores de significado: hotel y academia','Como el ejercicio 4 del tema 4. Cumplen casi todas las reglas y aun así están mal.',b=>{
+ b.h('La reserva de hotel').add(bpView(NEW.hotel)).sim('Tu lista','',openQ('Errores del hotel','No más de tres líneas por error.',[['Escribe los errores que veas',RUBHOTEL]],SOLHOTEL,NEW.hotelOk)).sim('El corregido, en marcha','',bpPlay(NEW.hotelOk))
+ .h('La matrícula en una academia').add(bpView(NEW.curso)).sim('Tu lista','',openQ('Errores de la academia','El revisor automático no encuentra **ninguno**. Hay al menos cuatro.',[['Escribe los errores que veas',['Se cobra en paralelo con la verificación: paga quien no cumple','No se devuelve el dinero al rechazar','La plaza se comprueba después de dar de alta','Bucle sin fin: si no hay plaza, repite el alta y nada cambia','El rechazo no se comunica, o el contenedor lleva el nombre del participante']]],'**Semánticos**\n- «Cobrar matrícula» va **a la vez** que «Verificar requisitos». Quien no cumple ya ha pagado, y nadie le devuelve el dinero.\n- «¿Hay plaza?» se pregunta **después** de dar de alta.\n- Si no hay plaza, vuelve a dar de alta y a preguntar. Nada cambia en el camino, así que es un **bucle sin fin**.\n- «Enviar rechazo» no envía ningún mensaje.\n**De estilo**\n- El contenedor debería llamarse «Matricular en un curso».',NEW.cursoOk))
+ .exam('Una pregunta que los encuentra casi todos','En cada camino malo, pregúntate: **¿qué hemos hecho ya que habría que deshacer?** Y en cada vuelta atrás: **¿qué ha cambiado para que ahora salga distinto?**')
+ .practice('caza','desarrollo-T4');
+});
+lesson('n4-devolucion','TN','Modelar una devolución','Como los ejercicios 5 y 6 del tema 4: plazos, roles, mensajes y documentos.',b=>{
+ b.h('Parte 1: el proceso').add(reqs(['Una tienda en línea recibe la petición de devolver un producto.','Si no trae factura, se recupera del archivo.','El producto se inspecciona.','Menos de 50 €: se acepta de forma automática.','50 € o más: decide el encargado.','Si se rechaza, se avisa al cliente. Si se acepta, se devuelve el dinero.','Si a los 3 días no está resuelta, se avisa de que sigue en curso.','Si a los 10 días no está resuelta, se interrumpe y se manda un vale de compra.']))
+ .sim('Dibuja el tuyo','Se guarda en este navegador',tryIt('n5','Gestionar devolución')).add(more('Pistas',T('p','- ¿Qué plazo interrumpe y cuál no?\n- Los plazos vigilan el trámite **entero**.\n- 50 € exactos: ¿automático o encargado?')),more('Solución de la parte 1',bpView(NEW.devolucion),bpPlay(NEW.devolucion)))
+ .h('Parte 2: quién y con qué').add(reqs(['El almacén hace todo menos decidir. Decide el encargado.','El cliente y el banco son externos.','Dibuja los mensajes, el producto inspeccionado y el archivo de facturas.']))
+ .add(more('Solución de la parte 2',bpView(NEW.devolucionRoles),T('p','Las facturas **persisten** cuando el proceso termina: almacén de datos. El producto inspeccionado solo vive en este caso: objeto de datos con su estado.')))
+ .p('¿Te suena? Tiene **la misma forma** que el reembolso de gastos. Aprender a ver la forma debajo de la historia es lo que te salva cuando cambian el enunciado.').practice('modela','metodo-orden');
+});
+lesson('n4-proyectos','TN','Modelar una votación del barrio','Como el ejercicio 7 del tema 4: largo, con repeticiones y subprocesos.',b=>{
+ b.add(reqs(['El primer lunes de cada mes el ayuntamiento recibe las propuestas de los vecinos. Si no hay ninguna, se acaba.','Se estudia la viabilidad de **cada** propuesta.','La lista se publica en la web y se manda a los vecinos, a la vez.','Se recogen votos durante dos semanas. A los 10 días se recuerda que falta poco.','Al cerrar, se cuentan los votos.','Si hay empate y es la primera vez, se dejan solo las empatadas y se vota otra vez.','Si vuelve a haber empate, se sortea.','Se anuncia el proyecto ganador.']))
+ .sim('Traduce los requisitos','¿Qué símbolo pide cada uno?',matchGame([['Inicio temporal','El primer lunes de cada mes'],['Subproceso de múltiples instancias','Se estudia cada propuesta'],['Nodo paralelo','Se publica y se manda a la vez'],['Evento temporal','A los 10 días se recuerda'],['Flujo hacia atrás','Se vota otra vez'],['Nodo exclusivo','Si es la primera vez']],6))
+ .sim('Dibuja el tuyo','',tryIt('n7','Elegir el proyecto del barrio')).add(more('Solución: diagrama general',bpView(NEW.proyectos),bpPlay(NEW.proyectos)),more('Solución: subproceso «Recoger votos»',bpView(NEW.proyectosVotos)))
+ .err('Fallos habituales','- Usar un ciclo para «cada propuesta». Se sabe cuántas hay antes de empezar: **múltiples instancias**.\n- Olvidar «¿Primera vez?» y dejar un bucle que podría no acabar nunca.').practice('nodos-efecto','modela');
+});
+lesson('n4-seguro','TN','Modelar un seguro de hogar','Como el ejercicio 8 del tema 4: esperas que compiten y opciones que se combinan.',b=>{
+ b.p('- Un cliente pide precio. La oficina le manda un presupuesto.\n- Si contesta que no, **o pasa un mes**, se archiva y se termina.\n- Si acepta y manda fotos de la casa, un perito la evalúa.\n- **Asegurable**: prepara la póliza básica. Puede añadir cobertura de robo, de agua, **las dos o ninguna**. Se envía y se termina.\n- **Faltan fotos**: se piden. Si llegan antes de 10 días, se evalúa otra vez. Si no, se archiva el caso.\n- **No asegurable**: se notifica y se termina.')
+ .sim('Dibuja el tuyo','',tryIt('n8','Contratar un seguro de hogar')).add(more('Pistas',T('p','- Tres sucesos compiten tras el presupuesto. ¿Qué nodo espera «lo primero que ocurra»?\n- ¿Cuántos finales distintos cuentas?')),more('Solución',bpView(NEW.seguro)))
+ .sim('Ejecútalo','Busca los cuatro finales',bpPlay(NEW.seguro)).practice('modela','trazas');
+});
+lesson('n4-alta','TN','Modelar la llegada de una persona nueva','Como el ejercicio 9 del tema 4: cinco roles, pero ahora trabajan a la vez.',b=>{
+ b.add(reqs(['Se firma un contrato y Recursos Humanos revisa los datos. Si faltan, los pide y los revisa otra vez.','Cuando están completos, empiezan tres cosas a la vez.','La jefatura prepara un plan de acogida.','Instalaciones prepara el puesto.','Sistemas crea las cuentas. Si el puesto pide permisos especiales, la jefatura los autoriza.','La aplicación activa los accesos de forma automática.','Cuando **todo** está listo, Recursos Humanos da la bienvenida y se termina.']))
+ .sim('Dibuja el tuyo','Un contenedor y cinco compartimentos',tryIt('n9','Incorporar a una persona')).add(more('Pistas',T('p','- Dentro de una rama paralela puede haber un exclusivo. Ciérralo **antes** de llegar a la unión paralela.\n- La jefatura aparece en dos ramas. No pasa nada: es el mismo compartimento.')),more('Solución',bpView(NEW.alta)))
+ .sim('Ejecútalo','Comprueba que la bienvenida espera a las tres ramas',bpPlay(NEW.alta))
+ .err('El fallo más caro','Llevar el «No» de «¿Permisos especiales?» directo a la unión paralela. A esa unión le llegarían cuatro flechas y solo tres tokens: **bloqueo**. Une primero el exclusivo con otro exclusivo.').practice('nodos-efecto','modela','caza');
+});
+
 // ───────── inicio, simulador, generador, tarjetas, chuleta y laboratorios ─────────
 page('inicio','Inicio',el=>{const nextL=LESSONS.find(l=>!store.d.done[l.id])||LESSONS[0];const done=LESSONS.filter(l=>store.d.done[l.id]).length;
   el.append(h('h1','Del cero al 10 en Ingeniería del Negocio'),T('p.goal','Empieza sin saber nada. Cada lección explica una idea, te deja jugar con ella y acaba con preguntas que se corrigen solas.'),
     h('div.row',{style:{margin:'1.1rem 0'}},h('a.btn.pri',{href:'#/'+nextL.id},(done?'Seguir: ':'Empezar: ')+nextL.title),h('a.btn',{href:'#/examen'},'Hacer un examen de práctica'),h('a.btn',{href:'#/editor'},'Abrir el editor de BPMN')));
   // el temario como un proceso: un carril por tema, una actividad por lección
-  const lanes=TOPICS.map(t=>topicLessons(t[0]));const mx=Math.max(...lanes.map(l=>l.length));const sc=new Scene3D(400,{yaw:-.42,pitch:.7,dist:4.5,target:[0,0,0],spin:0,label:'El temario como un diagrama de proceso en 3D'});
-  if(sc.gl){const X=i=>-2.05+i*4.2/(mx-1),Z=j=>-1.45+j*.48;const tops=['gold','s1','s3','s4','s2','s1','gold'];sc.rebuild=()=>{const O=[],L=[];lanes.forEach((ls,j)=>{G3.box(O,[.05,-.06,Z(j)],[4.75,.05,.43],mix(hex(tops[j]),hex('paper'),.8));ls.forEach((l,i)=>{const d=store.d.done[l.id],nx=l===nextL;const hgt=nx?.42:d?.26:.12;G3.box(O,[X(i),hgt/2-.03,Z(j)],[.27,hgt,.27],nx?hex('red'):d?hex('green'):hex(tops[j]));if(i)G3.line(L,[X(i-1)+.14,.02,Z(j)],[X(i)-.14,.02,Z(j)],hex('ink'))})});sc.set('b',0,O);sc.set('l',1,L)};sc.rebuild();lanes.forEach((ls,j)=>ls.length&&sc.tag([-2.5,.05,Z(j)],['Base','Tema 1','Tema 2','Tema 3','Tema 4','Tema 5','Clase'][j],'#/'+ls[0].id));const p=lanes.findIndex(l=>l.includes(nextL));sc.tag([X(lanes[p].indexOf(nextL)),.62,Z(p)],'Estás aquí','#/'+nextL.id)}
+  const lanes=TOPICS.map(t=>topicLessons(t[0]));const mx=Math.max(...lanes.map(l=>l.length));const sc=new Scene3D(400,{yaw:-.42,pitch:.7,dist:5.5,target:[0,-.2,.2],spin:0,label:'El temario como un diagrama de proceso en 3D'});
+  if(sc.gl){const X=i=>-2.05+i*4.2/(mx-1),Z=j=>-1.68+j*.48;const tops=['gold','s1','s3','s4','s2','s1','gold','s3'];sc.rebuild=()=>{const O=[],L=[];lanes.forEach((ls,j)=>{G3.box(O,[.05,-.06,Z(j)],[4.75,.05,.43],mix(hex(tops[j]),hex('paper'),.8));ls.forEach((l,i)=>{const d=store.d.done[l.id],nx=l===nextL;const hgt=nx?.42:d?.26:.12;G3.box(O,[X(i),hgt/2-.03,Z(j)],[.27,hgt,.27],nx?hex('red'):d?hex('green'):hex(tops[j]));if(i)G3.line(L,[X(i-1)+.14,.02,Z(j)],[X(i)-.14,.02,Z(j)],hex('ink'))})});sc.set('b',0,O);sc.set('l',1,L)};sc.rebuild();lanes.forEach((ls,j)=>ls.length&&sc.tag([-2.5,.05,Z(j)],['Base','Tema 1','Tema 2','Tema 3','Tema 4','Tema 5','Clase','Nuevos'][j],'#/'+ls[0].id));const p=lanes.findIndex(l=>l.includes(nextL));sc.tag([X(lanes[p].indexOf(nextL)),.62,Z(p)],'Estás aquí','#/'+nextL.id)}
   el.append(sc.el,h('p.where',{style:{textAlign:'center'}},`Cada carril es un tema y cada bloque, una lección. Verde: hecha. Rojo: la siguiente. Llevas ${done} de ${LESSONS.length}. Arrastra para girar.`));
   el.append(h('h2','Si te falta tiempo'),T('p','En la carpeta no hay exámenes de otros años, así que no sé qué ha caído. Este orden se basa en lo que piden las **hojas de ejercicios** y en lo que las transparencias marcan como importante.'),
    h('div.scroll',h('table.t',h('tr',['Orden','Estudia','Por qué','Practica'].map(x=>h('th',x))),[['1','Tema 4: nodos, eventos, conexiones y errores','Nueve ejercicios de clase son de BPMN','caza','Cazar errores'],['2','Tema 4: el método y modelar desde un texto','Es lo que más cuesta improvisar','modela','Dibujar un proceso'],['3','Tema 3: analizar procesos, ciclo de vida y roles','Cinco ejercicios de clase','analiza','Analizar un proceso'],['4','Tema 5: tiempos, arquitectura y minería','Se puede preguntar con números','tiempos','Calcular tiempos'],['5','Temas 1 y 2: definiciones y siglas','Se aprenden rápido y dan puntos de test','teoria-T1','Test del tema 1']].map(r=>h('tr',h('td',r[0]),T('td',r[1]),T('td',r[2]),h('td',h('a',{href:'#/generador?g='+r[3]},r[4])))))));
@@ -2543,11 +3243,13 @@ function runExam(el,qs,{title,min}){let left=min*60,over=false;const clock=h('di
 const fixed=(q,...parts)=>({...q,parts});
 const CLASE=[
 {name:'Examen de clase 1',sub:'Admisión, pizzería, diagrama roto y test',qs:()=>[fixed({title:'Análisis de un proceso',body:'Una universidad admite estudiantes de posgrado. El candidato manda papeles por correo postal, la oficina de admisiones los revisa, otra oficina valida los títulos en papel, y una comisión que se reúne cada dos o tres semanas decide. Después se avisa por email.',sol:'Actores: candidato, admisiones, reconocimientos y comisión. Cliente: el candidato, y también el posgrado. Resultados: admitido, rechazado, abandono. Problemas: espera y falta de información. Cambios: documentos digitales, sistema compartido, verificar antes lo rápido, avisos automáticos.',gen:'analiza'},openPart('Actores, clientes y resultados',['Los cuatro actores','El candidato como cliente','Admisión y rechazo','Un resultado que se olvida: abandono o expediente incompleto']),openPart('Dos problemas para el estudiante y cómo evitarlos',['Problema de tiempo','Problema de información o de coste','Cambio que resuelve el primero','Cambio que resuelve el segundo'])),fixed({title:'Lectura de BPMN',body:'Explica este diagrama en lenguaje divulgativo.',bp:DIA.pizza,sol:'«Eliges una pizza y la pides. El chef hornea mientras esperas. Si pasa una hora, llamas para preguntar y un empleado te tranquiliza. El repartidor te la lleva, le pagas y te la comes.»',gen:'desarrollo-T4'},openPart('Tu explicación',['Dice quién participa','La espera y la pregunta cada hora','Hornear y atender llamadas a la vez','Entrega y pago','No usa palabras técnicas'])),fixed({title:'Diagrama con errores',body:'Marca los errores. Hay catorce sitios.',sol:E3.map(e=>`- ${e[1]} **${e[2]}**`).join('\n'),gen:'caza'},{t:'hunt',label:'Pulsa lo que esté mal',src:DIA.errores3,errs:E3.map(([ids,m,fix])=>({ids,m,fix}))}),makeQ('teoria-T3',newSeed())]},
-{name:'Examen de clase 2',sub:'Ford, congreso, hipoteca y test',qs:()=>[fixed({title:'Las compras de Ford',body:'En la versión 1, cuentas por pagar compara la orden, el aviso de envío y la factura. En la versión 2, compras, almacén y cuentas por pagar comparten una base de datos y no hay factura.',sol:'La versión 2. Una base de datos única elimina papeles y la conciliación, detecta los errores al recibir y lanza el pago sola. No informatiza el proceso viejo: lo rediseña.',gen:'mejora'},openPart('¿Qué versión es mejor y qué mejora?',['Versión 2','Base de datos compartida','Sin factura ni casar documentos','Error detectado al recibir','Pago más rápido y menos personal','Se rediseña, no solo se automatiza'])),fixed({title:'Errores de significado',body:'Un autor corrige su artículo, lo envía, se inscribe y paga. Busca errores sintácticos y semánticos.',bp:DIA.congreso,sol:'El subproceso de pago solo sale por el reloj. Se paga dos veces. Con tarjeta no se envía comprobante. La inscripción no avisa a la organización. Falta la Administración como participante.',solBp:DIA.congresoOk,gen:'caza'},openPart('Lista de errores',['«Solicitar pago» sin salida normal','Pago duplicado','Tarjeta: nunca se envía el comprobante','Inscripción sin mensaje','Falta la Administración'])),fixed({title:'Modela la oferta de hipoteca',body:'El cliente pide información y se le envía una oferta. Si dice que no le interesa o pasan dos semanas, se archiva y se termina. Si acepta, se evalúa. Si la evaluación es positiva se envía el contrato y, si es negativa, se notifica.',sol:'Una versión reducida de la solución completa, que tienes aquí con todos los detalles del ejercicio.',solBp:DIA.hipoteca,gen:'modela'},{t:'model',label:'Tu diagrama',checks:[['Empieza con un evento de inicio de mensaje',has('inicio','mensaje')],['Espera la respuesta con un nodo basado en eventos',split('eventos')],['El plazo es un evento temporal',has('inter','temporal')],['La evaluación se decide con un exclusivo',split('xor')],['Al menos tres finales distintos',ends(3)],['El cliente es externo, con mensajes',ext]]}),makeQ('teoria-T4',newSeed())]}];
+{name:'Examen de clase 2',sub:'Ford, congreso, hipoteca y test',qs:()=>[fixed({title:'Las compras de Ford',body:'En la versión 1, cuentas por pagar compara la orden, el aviso de envío y la factura. En la versión 2, compras, almacén y cuentas por pagar comparten una base de datos y no hay factura.',sol:'La versión 2. Una base de datos única elimina papeles y la conciliación, detecta los errores al recibir y lanza el pago sola. No informatiza el proceso viejo: lo rediseña.',gen:'mejora'},openPart('¿Qué versión es mejor y qué mejora?',['Versión 2','Base de datos compartida','Sin factura ni casar documentos','Error detectado al recibir','Pago más rápido y menos personal','Se rediseña, no solo se automatiza'])),fixed({title:'Errores de significado',body:'Un autor corrige su artículo, lo envía, se inscribe y paga. Busca errores sintácticos y semánticos.',bp:DIA.congreso,sol:'El subproceso de pago solo sale por el reloj. Se paga dos veces. Con tarjeta no se envía comprobante. La inscripción no avisa a la organización. Falta la Administración como participante.',solBp:DIA.congresoOk,gen:'caza'},openPart('Lista de errores',['«Solicitar pago» sin salida normal','Pago duplicado','Tarjeta: nunca se envía el comprobante','Inscripción sin mensaje','Falta la Administración'])),fixed({title:'Modela la oferta de hipoteca',body:'El cliente pide información y se le envía una oferta. Si dice que no le interesa o pasan dos semanas, se archiva y se termina. Si acepta, se evalúa. Si la evaluación es positiva se envía el contrato y, si es negativa, se notifica.',sol:'Una versión reducida de la solución completa, que tienes aquí con todos los detalles del ejercicio.',solBp:DIA.hipoteca,gen:'modela'},{t:'model',label:'Tu diagrama',checks:[['Empieza con un evento de inicio de mensaje',has('inicio','mensaje')],['Espera la respuesta con un nodo basado en eventos',split('eventos')],['El plazo es un evento temporal',has('inter','temporal')],['La evaluación se decide con un exclusivo',split('xor')],['Al menos tres finales distintos',ends(3)],['El cliente es externo, con mensajes',ext]]}),makeQ('teoria-T4',newSeed())]},
+{name:'Examen nuevo 1',sub:'Licencia de obra, taller, diagrama roto y test',qs:()=>[fixed({title:'Análisis de un proceso',body:CASOS.find(c=>c[0]==='Licencia de obra')[1],sol:CASOS.find(c=>c[0]==='Licencia de obra')[3],gen:'analiza'},openPart('Actores, clientes, valor, resultados y medidas',CASOS.find(c=>c[0]==='Licencia de obra')[2])),fixed({title:'Lectura de BPMN',body:'Explica este diagrama a alguien que no sabe BPMN.',bp:NEW.taller,sol:SOLTALLER,gen:'desarrollo-T4'},openPart('Tu explicación',RUBTALLER)),fixed({title:'Diagrama con errores',body:`Marca los errores. Hay ${ROTO1.length}.`,sol:ROTO1.map(e=>`- ${e.m} **${e.fix}**`).join('\n'),gen:'caza'},{t:'hunt',label:'Pulsa lo que esté mal',src:NEW.roto1,errs:ROTO1}),makeQ('teoria-T4',newSeed())]},
+{name:'Examen nuevo 2',sub:'Rediseño, reserva de hotel, modelar y test',qs:()=>[fixed({title:'Garantía de una lavadora',body:REDIS[0][1],sol:REDIS[0][4],gen:'mejora'},openPart('Compara las dos versiones y di qué se gana',REDIS[0][3])),fixed({title:'Errores de significado',body:'Un hotel atiende una petición de reserva. Busca errores sintácticos y semánticos.',bp:NEW.hotel,sol:SOLHOTEL,solBp:NEW.hotelOk,gen:'caza'},openPart('Lista de errores',RUBHOTEL)),makeQ('modela',newSeed()),makeQ('teoria-T3',newSeed())]}];
 page('examen','Simulador de examen',el=>{el.append(h('h1','Simulador de examen'),T('p.goal','Con reloj, nota y cada solución razonada al entregar.'),h('div.box.note',h('h3','Lo que no sé'),T('p','No tengo ningún examen real de esta asignatura ni su formato. El tuyo puede ser solo test, solo desarrollo o una mezcla. Estos mezclan las cuatro cosas que aparecen en el material: **test, BPMN, cálculo y desarrollo**.')));
   let sd=newSeed();const si=field('Código del examen',sd,v=>sd=v,'8rem');
   el.append(h('h2','Examen final generado'),T('p','Un test de toda la asignatura, un ejercicio de BPMN, uno de cálculo o datos y una pregunta de desarrollo. El mismo código da siempre el mismo examen.'),h('div.row',btn('Empezar examen nuevo',()=>{const s=parseInt(si.input.value)||newSeed();runExam(el,finalExam(s).map((g,i)=>makeQ(g,s+i*101)),{title:'Examen final '+s,min:120})},'red'),si));
-  el.append(h('h2','Con los ejercicios de clase'),h('div.cards',CLASE.map(e=>h('button.card',{type:'button',onclick:()=>runExam(el,e.qs(),{title:e.name,min:120})},h('b',e.name),h('span',e.sub)))));
+  el.append(h('h2','Con los ejercicios de clase y sus variantes'),h('div.cards',CLASE.map(e=>h('button.card',{type:'button',onclick:()=>runExam(el,e.qs(),{title:e.name,min:120})},h('b',e.name),h('span',e.sub)))));
   el.append(h('h2','Examen corto de un tema'),h('div.cards',TOPICS.slice(1,6).map(([t,n])=>h('button.card',{type:'button',onclick(){const r=RNG(newSeed());const g=r.shuffle(Object.keys(GEN).filter(k=>GEN[k].topic===t&&!/^(teoria|desarrollo)/.test(k))).slice(0,3);runExam(el,[...g,'teoria-'+t,'desarrollo-'+t].map(k=>makeQ(k,newSeed())),{title:n,min:60})}},h('b',n),h('span','3 ejercicios, un test y un desarrollo. 60 minutos')))));
   el.append(h('h2','Solo test'),h('div.row',btn('20 preguntas de todo',()=>runExam(el,range(0,2).map(()=>makeQ('teoria-final',newSeed())),{title:'Test de 20 preguntas',min:25})),btn('40 preguntas de todo',()=>runExam(el,['T1','T2','T3','T4','T5'].map(t=>makeQ('teoria-'+t,newSeed())),{title:'Test de 40 preguntas',min:45}))));
   const E=store.d.exams;if(E.length)el.append(h('h2','Tus resultados'),h('div.scroll',h('table.t',h('tr',['Fecha','Examen','Nota'].map(x=>h('th',x))),[...E].reverse().map(e=>h('tr',h('td',new Date(e.d).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})),h('td',e.t),h('td',h('b.'+(e.m>=5?'ok':'bad'),fmt(e.m,2))))))))});
@@ -2568,7 +3270,7 @@ page('tarjetas','Tarjetas de repaso',el=>{el.append(h('h1','Tarjetas de repaso')
   const ans=ok=>{const b=ok?Math.min(4,(K[cur]?.b||0)+1):0;K[cur]={b,t:Date.now()+(ok?gap[b]*day:6e4)};store.save();pick()};
   const draw=()=>{info.textContent=`Pendientes: ${due().length}`;if(cur==null){face.innerHTML='Has terminado por hoy. Vuelve mañana.';act.replaceChildren(btn('Repasarlas todas otra vez',()=>{for(const k in K)delete K[k];store.save();pick()}));return}face.innerHTML=md(shown?CARDS[cur][2]:CARDS[cur][1]);act.replaceChildren(...(shown?[btn('La sabía',()=>ans(true),'pri'),btn('No la sabía',()=>ans(false),'red')]:[btn('Girar',()=>{shown=true;draw()},'pri')]))};el.append(seg([['','Todas'],...['T1','T2','T3','T4','T5'].map(t=>[t,'Tema '+t[1]])],tp,v=>{tp=v;pick()}),info,face,act);pick()});
 page('chuleta','Chuleta',el=>{el.append(h('h1','Chuleta'),T('p.goal','Lo que hay que saber de memoria, en una hoja. Imprímela y repásala la noche antes.'),btn('Imprimir',()=>print()));['T1','T2','T3','T4','T5'].forEach(t=>el.append(h('h2',TOPICS.find(x=>x[0]===t)[1]),h('div.scroll',h('table.t',CARDS.filter(c=>c[0]===t).map(([,a,b])=>h('tr',T('th',a),T('td',b)))))))});
-page('editor','Editor de BPMN',el=>{el.append(h('h1','Editor de BPMN'),T('p.goal','Dibuja, revisa los errores, ejecuta con tokens y descarga el archivo .bpmn para abrirlo en otra herramienta.'));const ed=bpEditor({save:'libre'});const names={pizza:'Pizzería (ejercicio 1)',urgencias:'Urgencias (ejercicio 2)',errores3:'Diagrama roto (ejercicio 3)',congreso:'Congreso con errores (ejercicio 4)',gastos9:'Gastos con plazos (ejercicio 5)',gastos6:'Gastos con roles (ejercicio 6)',votacion:'Votación (ejercicio 7)',hipoteca:'Hipoteca (ejercicio 8)',permisos:'Permisos (ejercicio 9)'};el.append(h('div.row',{style:{marginBottom:'.8rem'}},select('Cargar un ejemplo',[['','Elige…'],...Object.entries(names),...Object.keys(BASES).map(k=>['b:'+k,'Ejemplo: '+k])],v=>{if(v)ed.set(v.startsWith('b:')?BASES[v.slice(2)]:DIA[v])})),ed,T('p','El archivo descargado usa el formato estándar BPMN 2.0 XML.'))},true);
+page('editor','Editor de BPMN',el=>{el.append(h('h1','Editor de BPMN'),T('p.goal','Dibuja, revisa los errores, ejecuta con tokens y descarga el archivo .bpmn para abrirlo en otra herramienta.'));const ed=bpEditor({save:'libre'});const names={pizza:'Pizzería (ejercicio 1)',urgencias:'Urgencias (ejercicio 2)',errores3:'Diagrama roto (ejercicio 3)',congreso:'Congreso con errores (ejercicio 4)',gastos9:'Gastos con plazos (ejercicio 5)',gastos6:'Gastos con roles (ejercicio 6)',votacion:'Votación (ejercicio 7)',hipoteca:'Hipoteca (ejercicio 8)',permisos:'Permisos (ejercicio 9)'};const news={taller:'Taller de coches',gas:'Aviso de gas',devolucion:'Devolución con plazos',devolucionRoles:'Devolución con roles',proyectos:'Proyecto del barrio',seguro:'Seguro de hogar',alta:'Incorporar a una persona'};el.append(h('div.row',{style:{marginBottom:'.8rem'}},select('Cargar un ejemplo',[['','Elige…'],...Object.entries(names),...Object.entries(news).map(([k,n])=>['n:'+k,'Nuevo: '+n]),...Object.keys(BASES).map(k=>['b:'+k,'Ejemplo: '+k])],v=>{if(v)ed.set(v.startsWith('b:')?BASES[v.slice(2)]:v.startsWith('n:')?NEW[v.slice(2)]:DIA[v])})),ed,T('p','El archivo descargado usa el formato estándar BPMN 2.0 XML.'))},true);
 const SNIP={'Tiempos desde un log':"log = [(1, 'Registrar', 0, 10, 40), (1, 'Revisar', 40, 70, 90), (1, 'Pagar', 90, 95, 125),\n       (2, 'Registrar', 15, 40, 60), (2, 'Revisar', 60, 90, 130), (2, 'Pagar', 130, 130, 150)]\n\ndef tiempos(log):\n    act = {}\n    for (c, a, hab, ini, fin) in log:\n        if a not in act:\n            act[a] = [0, 0, 0]\n        act[a][0] += 1\n        act[a][1] += ini - hab\n        act[a][2] += fin - ini\n    return act\n\nt = tiempos(log)\nfor a in t:\n    n, e, w = t[a]\n    print(a, 'espera media', e / n, 'trabajo medio', w / n)",'Cola con un solo empleado':"import random\n\ndef jornada(casos, entre, servicio):\n    reloj, libre, espera = 0, 0, 0\n    for i in range(casos):\n        reloj += random.uniform(0, 2 * entre)     # llega\n        inicio = max(reloj, libre)                # empieza cuando puede\n        espera += inicio - reloj\n        libre = inicio + random.uniform(0, 2 * servicio)\n    return espera / casos\n\nfor s in [5, 7, 8, 9, 9.5]:\n    m = sum([jornada(200, 10, s) for k in range(20)]) / 20\n    print('ocupacion', round(s / 10 * 100), '% -> espera', round(m, 1), 'min')",'Seguimiento directo (minería)':"log = ['ABCD', 'ACBD', 'AED', 'ABCD', 'ACBD', 'ACBD', 'AED', 'AED']\n\nsigue = {}\nfor t in log:\n    for i in range(len(t) - 1):\n        p = (t[i], t[i+1])\n        sigue[p] = sigue.get(p, 0) + 1\n\nfor p in sorted(sigue):\n    print(p[0], '->', p[1], sigue[p])",'Conformidad':"# modelo: cada actividad y las que pueden ir detras\nsig = {'inicio': ['A'], 'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': ['fin']}\n\ndef valida(traza):\n    actual = 'inicio'\n    for a in list(traza) + ['fin']:\n        if a not in sig.get(actual, []):\n            return actual + ' no puede ir seguida de ' + a\n        actual = a\n    return 'valida'\n\nfor t in ['ABD', 'ACD', 'ABCD', 'AD', 'AB']:\n    print(t, ':', valida(t))",'ETL y agregación':"fuente = [('Eva', 'Sanz', 'II', 4, 3.0), ('Leo', 'Ruiz', 'V', 5, 1.9), ('Eva', 'Sanz', 'V', 2, 3.0)]\nrom = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5}\nhechos = [(ap + ', ' + nom, rom[m], c * p) for (nom, ap, m, c, p) in fuente]\nprint(hechos)\n\ndef agrupa(hechos, k):\n    r = {}\n    for f in hechos:\n        r[f[k]] = r.get(f[k], 0) + f[2]\n    return r\n\nprint('por cliente', agrupa(hechos, 0))\nprint('por mes', agrupa(hechos, 1))",'Tabla de decisión':"def descuento(edad, gasto):\n    reglas = [(edad < 25 and gasto < 100, 0), (edad < 25 and gasto >= 100, 10),\n              (edad >= 25 and gasto < 100, 5), (edad >= 25 and gasto >= 100, 15)]\n    activas = [d for (cond, d) in reglas if cond]\n    assert len(activas) == 1\n    return activas[0]\n\nprint(descuento(24, 100), descuento(25, 99), descuento(40, 250))"};
 page('codigo','Datos y procesos con Python',el=>{const k0=Object.keys(SNIP)[0];el.append(h('h1','Datos y procesos con Python'),T('p.goal','Los cálculos de los temas 2 y 5, en código corto que puedes cambiar. Funciona sin instalar nada.'));const lab=pyLab({code:SNIP[k0],height:320});el.append(h('div.row',select('Cargar ejemplo',Object.keys(SNIP),v=>lab.set(SNIP[v]))),h('div',{style:{marginTop:'1rem'}},lab),T('p','En «Cola con un solo empleado», fíjate en cómo se dispara la espera al acercarse al 100 % de ocupación. No hace falta saber programar para el examen: es para entenderlo mejor.'))},true);
 page('erratas','Avisos sobre las transparencias',el=>{el.append(h('h1','Avisos sobre las transparencias'),T('p.goal','Detalles del material que no cuadran o que conviene aclarar. Pregunta al profesor si te afecta en el examen.'));

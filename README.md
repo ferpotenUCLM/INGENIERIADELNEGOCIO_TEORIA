@@ -1,6 +1,6 @@
 # Negocio, de 0 a 10
 
-Guía interactiva de la asignatura Ingeniería del Negocio (UCLM): 52 lecciones desde cero, editor de BPMN con revisor y ejecución por tokens, simulador de procesos con colas, 61 generadores de ejercicios y simulador de examen.
+Guía interactiva de la asignatura Ingeniería del Negocio (UCLM): 61 lecciones desde cero, editor de BPMN con revisor y ejecución por tokens, simulador de procesos con colas, 61 generadores de ejercicios y simulador de examen.
 
 Todo es un solo archivo, `index.html`, sin dependencias ni servidor. Se puede abrir con doble clic.
 
@@ -18,7 +18,7 @@ Settings > Pages > Deploy from a branch > `claude/project-thread-xjd0aw` y carpe
 | `bpmn.js`, `juegos.js` | Lenguaje de diagramas, dibujo, revisor, ejecución, editor y exportación a BPMN XML |
 | `sim.js` | Simulador de procesos y minería |
 | `banco.js`, `gen.js` | Banco de preguntas y generadores |
-| `t0.js` a `t5.js`, `ejercicios.js` | Lecciones |
+| `t0.js` a `t5.js`, `ejercicios.js`, `nuevos.js` | Lecciones (los diagramas de los nuevos, en `nuevos-datos.js`) |
 | `dia.js` | Diagramas de los ejercicios |
 | `exam.js` | Inicio, exámenes, tarjetas, chuleta y laboratorios |
 
