@@ -1,5 +1,7 @@
 # Negocio, de 0 a 10
 
+**Abrir la guía: https://ferpotenuclm.github.io/INGENIERIADELNEGOCIO_TEORIA/**
+
 Guía interactiva de la asignatura Ingeniería del Negocio (UCLM): 61 lecciones desde cero, editor de BPMN con revisor y ejecución por tokens, simulador de procesos con colas, 61 generadores de ejercicios y simulador de examen.
 
 Todo es un solo archivo, `index.html`, sin dependencias ni servidor. Se puede abrir con doble clic.
