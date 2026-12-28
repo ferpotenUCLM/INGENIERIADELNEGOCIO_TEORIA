@@ -126,7 +126,7 @@ e2 -> t4
 t4 -> e3
 e4 -> t2 {y:4.15}
 e5 -> e6
-g2 => d1
+g2 => d1 {dx:0}
 d1 -> e9`,
 congreso:`o caja 0 0.7 Organización del evento
 u pool 1.3 3 Autor del artículo
@@ -258,7 +258,7 @@ i -> f
 n -> f2
 e => s : IJG
 n => e : rechazo
-i => b : orden de ingreso {dx:-20}`,
+i => b : orden de ingreso {dx:-20,izq}`,
 gastos9:`p pool 0 5.9 Reembolsar gastos
 s inicio:mensaje 0 1.35 Recibir informe (IJG)
 x exp 1.05 0.1 8.2x2.7 Tramitar informe
