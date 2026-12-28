@@ -139,3 +139,4 @@ svg.fit{width:100%;height:auto;max-width:var(--w);min-width:calc(var(--w)*.68)}.
 .wf{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;max-width:560px}.wf>b{display:block;background:var(--paper2);padding:.4rem .8rem;border-bottom:1px solid var(--line)}.wf>div{padding:.7rem .9rem;display:grid;gap:.5rem}
 #nav .grupo{margin:1.1rem 0 .3rem;padding:0 .2rem;font-size:.8rem;font-weight:700;color:var(--mute)}#nav .grupo:first-child{margin-top:0}
 .card.ruta ol{margin:.4rem 0 0;padding-left:1.3rem}.card p{margin:.35rem 0}
+code,pre,textarea{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}

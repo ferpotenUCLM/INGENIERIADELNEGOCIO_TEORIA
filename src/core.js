@@ -53,12 +53,12 @@ function loop(el,fn){let on=true,vis=true,last=0;const io=new IntersectionObserv
   const stop=()=>{on=false;io.disconnect()};onLeave(stop);return stop}
 // ───────── controles ─────────
 const btn=(t,f,c='')=>h('button.btn'+(c?'.'+c.split(' ').join('.'):''),{type:'button',onclick:f},t);
-function slider(label,min,max,val,on,step=1,f=fmt){const o=h('output',f(val));const i=h('input',{type:'range',min,max,step,value:val,oninput(){o.textContent=f(+i.value);on(+i.value)}});i.setAttribute('value',val);i.value=val;const e=h('label.ctl',h('span',{html:md(label)}),i,o);e.set=v=>{i.value=v;o.textContent=f(v)};e.input=i;return e}
+function slider(label,min,max,val,on,step=1,f=fmt){if(typeof on==='number')[on,step]=[step,on];const o=h('output',f(val));const i=h('input',{type:'range',min,max,step,value:val,oninput(){o.textContent=f(+i.value);on(+i.value)}});i.setAttribute('value',val);i.value=val;const e=h('label.ctl',h('span',{html:md(label)}),i,o);e.set=v=>{i.value=v;o.textContent=f(v)};e.input=i;return e}
 function select(label,opts,on,val){const s=h('select',{onchange(){on(s.value)}},opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return h('option',{value:v},t)}));if(val!=null)s.value=val;const e=h('label.ctl',label?h('span',label):null,s);e.input=s;return e}
 function field(label,val,on,w='10rem'){const i=h('input',{type:'text',value:val,style:{width:w},autocapitalize:'off',autocomplete:'off',spellcheck:false,onchange(){on(i.value)},onkeydown(e){if(e.key==='Enter')on(i.value)}});const e=h('label.ctl',h('span',{html:md(label)}),i);e.input=i;return e}
 function seg(opts,val,on){const bs=opts.map(([v,t])=>btn(t,()=>{set(v);on(v)},'sm'));const set=v=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][0]===v));set(val);const e=h('div.row',bs);e.set=set;return e}
 const stat=(label,v='0')=>{const b=h('b',v);const e=h('div.stat',b,h('span',label));e.set=x=>b.textContent=typeof x==='number'?fmt(x):x;return e};
-const say=(t='')=>{const e=h('p.say',{role:'status'});e.set=(t,c='')=>{e.innerHTML=md(t);e.className='say '+c};e.set(t);return e};
+const say=(t="")=>{const e=h("p.say",{role:"status"});e.set=(t,c="")=>{e.innerHTML=md(t);e.className="say "+c;return e};e.set(t);return e};
 /** Lienzo nítido y adaptable: draw(ctx,w,h) */
 function canvas(hh,draw,opts={}){const c=h('canvas',{style:{width:'100%',height:hh+'px',touchAction:opts.touch||'auto'}});if(opts.label){c.setAttribute('role','img');c.setAttribute('aria-label',opts.label)}
   const g=c.getContext('2d');let w=0;const paint=()=>{if(!w)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==Math.round(hh*d)){c.width=Math.round(w*d);c.height=Math.round(hh*d)}g.setTransform(d,0,0,d,0,0);if(!opts.keep)g.clearRect(0,0,w,hh);g.font='13px Atkinson, sans-serif';draw(g,w,hh)};
