@@ -117,7 +117,7 @@ function bpFire(N,s0,ac){const s=cl(s0),F=N.M.flows,mv=[],fired=[];const n=ac.n;
   const enter=id=>{const x=N.n[id];if(isGw(x))return go(x);inc(s.a,id);if(isBox(x)){const st=(N.kids[id]||[]).filter(k=>k.t==='inicio');(st.length?st:(N.kids[id]||[]).filter(k=>!N.inF[k.id].length&&!k.host&&!isData(k)&&k.t!=='evsub')).forEach(k=>inc(s.a,k.id))}};
   // las compuertas sin decisión son instantáneas
   const go=x=>{const o=N.outF[x.id];if(x.t==='eventos'||o.length>1&&x.t!=='and'){inc(s.a,x.id);return}o.forEach(send)};
-  const send=i=>{mv.push(i);const t=N.n[F[i].b],inn=N.inF[t.id];if(['and','or','complejo'].includes(t.t)&&inn.length>1){inc(s.j,i);if(t.t==='and'&&inn.every(k=>s.j[k])){inn.forEach(k=>inc(s.j,k,-1));go(t)}return}if(s.a[t.id]&&t.t!=='fin')s.x=t.id;enter(t.id)};
+  const send=i=>{mv.push(i);const t=N.n[F[i].b],inn=N.inF[t.id];if(t.t==='complejo'&&t.mk.includes('uno')){if(!s.u[t.id]){s.u[t.id]=1;go(t)}return}if(['and','or','complejo'].includes(t.t)&&inn.length>1){inc(s.j,i);if(t.t==='and'&&inn.every(k=>s.j[k])){inn.forEach(k=>inc(s.j,k,-1));go(t)}return}if(s.a[t.id]&&t.t!=='fin')s.x=t.id;enter(t.id)};
   const mails=x=>N.mo[x.id].forEach(i=>{mv.push(i);const t=N.n[F[i].b];if(t.t!=='pool'&&N.waits(t)&&(s.m[t.id]||0)<2)inc(s.m,t.id)});
   const eat=x=>{if(N.waits(x))inc(s.m,x.id,-1)};
   const thr=(x,k)=>{let p=x.par&&N.n[x.par];while(p){const b=N.bd[p.id].find(b=>b.k===k);if(b){clear(p.id);inc(s.a,p.id,-1);fired.push(b);N.outF[b.id].forEach(send);return}p=p.par&&N.n[p.par]}};

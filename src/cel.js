@@ -8,6 +8,8 @@ const clave=c=>c.k||(c.k=c.ev.map(e=>e.a).join('\u0001'));
 const tiene=(c,a)=>c.ev.some(e=>e.a===a);
 const repite=c=>new Set(c.ev.map(e=>e.a)).size<c.ev.length;
 const variantes=cs=>{const m=new Map();cs.forEach(c=>{const k=clave(c);(m.get(k)||m.set(k,[]).get(k)).push(c)});return[...m].map(([k,L])=>({k,acts:k.split('\u0001'),L,n:L.length,t:media(L.map(dur))})).sort((a,b)=>b.n-a.n||(a.k<b.k?-1:1))};
+/** Tabla de texto */
+const tablaT=(cab,filas)=>h('div.scroll',h('table.t',h('tr',cab.map(x=>h('th',x))),filas.map(f=>h('tr',f.map(x=>h('td',x))))));
 const una=f=>{let v;return()=>v||(v=f())};
 /** Pizzería del curso: 1826 pedidos con eventos */
 const logMamma=una(()=>{const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',ix=x=>A.indexOf(x);const D=Object.entries(MAMMA.dims);const C=MAMMA.d.split('|').map((s,i)=>{const n=ix(s[0]);const ev=[];let t=0;for(let j=0;j<n;j++){if(j)t+=ix(s[n+j]);ev.push({a:MAMMA.acts[ix(s[1+j])],t})}let p=2*n;const h0=ix(s[p++]),m0=ix(s[p++]);const v={};D.forEach(([d,L])=>{if(L.length>62){v[d]=L[ix(s[p])*62+ix(s[p+1])];p+=2}else v[d]=L[ix(s[p++])]});return{id:i+1,ev,t0:h0*60+m0,at:{dia:DSEM[v.Weekday],canal:v['Distribution Channel'],zona:v['Customer Location'],cliente:v['Customer Type'],pizza:v['Pizza Type'],tam:v['Pizza Size']},n:{sat:+v['Customer Satisfaction'],ing:+v.Revenue,cos:+v.Costs,cli:v.Customer_ID}}});
