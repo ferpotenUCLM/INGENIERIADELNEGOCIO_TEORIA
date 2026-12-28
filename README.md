@@ -17,7 +17,7 @@ Todo es un solo archivo, `index.html`, sin dependencias ni servidor. Se puede ab
 
 ## Publicar
 
-Settings > Pages > Deploy from a branch > `claude/project-thread-xjd0aw` y carpeta `/ (root)`.
+Settings > Pages > Deploy from a branch > `main` y carpeta `/ (root)`.
 
 ## Cambiar algo
 
@@ -42,4 +42,4 @@ Los textos y diagramas están escritos y dibujados de nuevo a partir del materia
 
 ## Autoría
 
-Idea, material y dirección: [@ferpotenUCLM](https://github.com/ferpotenUCLM). Desarrollo con [Claude Code](https://claude.com/claude-code).
+Idea, material y dirección: [@ferpotenUCLM](https://github.com/ferpotenUCLM).
