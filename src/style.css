@@ -127,3 +127,15 @@ svg.fit{width:100%;height:auto;max-width:var(--w);min-width:calc(var(--w)*.68)}.
 .mzt th,.mzt td{text-align:center;padding:.25rem}.mz{display:inline-grid;justify-items:center;gap:.1rem;font-weight:400}.mz svg{min-width:0}.mzp{border:1.5px solid var(--ink);padding:.2rem .4rem;font-size:.75rem}
 .mzc{min-width:3.2rem;min-height:2.5rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}.mzc:hover{background:var(--paper2)}.mzc[aria-pressed=true]{background:var(--blue2)}.mzc.bien{background:var(--green2)}.mzc.mal{background:var(--red2)}.mzc.medio{background:var(--hl2)}
 @media(max-width:640px){.dl{grid-template-columns:1fr;gap:.1rem}.dl dd{margin-bottom:.5rem}}
+
+/* pantallas dibujadas y listas de pasos */
+.pant{display:grid;gap:4px;min-width:640px;border:2px solid var(--ink);border-radius:8px;padding:4px;background:var(--paper2)}.pz{border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:.86rem;padding:.4rem .5rem;border-radius:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;text-align:center}.pz small{color:var(--mute)}.pz:hover{border-color:var(--ink)}.pz.on{background:var(--blue2);border-color:var(--blue)}
+.pant.mod{grid-template-columns:120px 1fr 1fr 190px;grid-template-rows:auto minmax(90px,1fr) minmax(90px,1fr) auto;grid-template-areas:'arch cinta cinta cinta' 'pal lienzo menu prop' 'pal lienzo menu prop' 'tabs tabs tabs zoom'}
+.pant.stu{grid-template-columns:190px 1fr 1fr 1fr;grid-template-rows:auto auto minmax(120px,1fr) auto;grid-template-areas:'arch cinta cinta run' 'arbol asis asis asis' 'arbol lienzo lienzo prop' 'estado estado estado estado'}
+.pant.exp{grid-template-columns:200px 1fr 1fr;grid-template-rows:auto auto auto auto auto;grid-template-areas:'mods cat cat' 'mods proc ent' 'mods form regla' 'mods org ext' 'mods conf conf'}
+.pant.portal{grid-template-columns:150px 1fr 1fr 210px;grid-template-rows:auto minmax(110px,1fr) auto;grid-template-areas:'menu nuevo buscar user' 'band lista lista ficha' 'band rep admin admin'}
+.pasos{padding-left:1.6rem}.pasos li{margin:.55rem 0}.pasos label{display:flex;gap:.6rem;align-items:baseline;cursor:pointer}.pasos .nota{color:var(--mute);margin:.15rem 0 0 1.7rem}.pasos li.hecho>label>span{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.t.tnum td,.t.tnum th{text-align:right;white-space:nowrap;padding:.35rem .5rem}.t.tnum th{white-space:normal}.t.tnum td:first-child,.t.tnum th:first-child{text-align:left}.t.tnum tr.tot td{font-weight:700;background:var(--paper2)}.t.tnum input{padding:.2rem .35rem}
+.wf{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;max-width:560px}.wf>b{display:block;background:var(--paper2);padding:.4rem .8rem;border-bottom:1px solid var(--line)}.wf>div{padding:.7rem .9rem;display:grid;gap:.5rem}
+#nav .grupo{margin:1.1rem 0 .3rem;padding:0 .2rem;font-size:.8rem;font-weight:700;color:var(--mute)}#nav .grupo:first-child{margin-top:0}
+.card.ruta ol{margin:.4rem 0 0;padding-left:1.3rem}.card p{margin:.35rem 0}
