@@ -1,7 +1,7 @@
 // Une src/ en un único index.html sin dependencias externas. Uso: node build.mjs
 import {readFileSync as r,writeFileSync as w,existsSync as x} from 'node:fs';
 const f=(n,p)=>`@font-face{font-family:"${n}";src:url(data:font/woff2;base64,${r(`src/fonts/${p}.woff2`).toString('base64')}) format("woff2");font-weight:200 800;font-display:swap}`;
-export const files=['core','gl','py','bpmn','dia','juegos','banco','gen','nuevos-datos','ui','sim','t0','t1','t2','t3','t4','caza-datos','caza-casos','caza','t5','ejercicios','nuevos','studio','casos','tm','ts','tp','tl','tc','tg','bancox','exam'];
+export const files=['core','gl','py','bpmn','dia','juegos','banco','gen','nuevos-datos','ui','sim','t0','t1','t2','t3','t4','caza-datos','caza-casos','caza','t5','ejercicios','nuevos','studio','casos','tm','ts','tp','tl','mamma','cel','tc','tg','bancox','exam'];
 const js=files.map(n=>r(`src/${n}.js`,'utf8').replace(/^'use strict';\n/,'')).join('\n');
 if(/<\/script/i.test(js))throw Error('cierre de script dentro del código');
 w('index.html',`<!DOCTYPE html>
